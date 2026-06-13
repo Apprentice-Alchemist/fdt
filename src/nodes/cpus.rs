@@ -176,7 +176,7 @@ impl<'a, P: ParserWithMode<'a>> Cpu<'a, P> {
     #[inline]
     #[track_caller]
     #[doc(alias = "ids")]
-    pub fn reg<C: CellCollector>(self) -> P::Output<CpuIds<'a, C>> {
+    pub fn reg<C: CellCollector>(&self) -> P::Output<CpuIds<'a, C>> {
         P::to_output(crate::tryblock!({
             let Some(reg) = self.node.properties()?.find("reg")? else {
                 return Err(FdtError::MissingRequiredProperty("reg"));
@@ -206,7 +206,7 @@ impl<'a, P: ParserWithMode<'a>> Cpu<'a, P> {
     /// * A 64-bit integer represented as a `<u64>` specifying the frequency.
     #[inline]
     #[track_caller]
-    pub fn clock_frequency(self) -> P::Output<u64> {
+    pub fn clock_frequency(&self) -> P::Output<u64> {
         P::to_output(crate::tryblock!({
             match self.node.properties()?.find("clock-frequency")? {
                 Some(prop) => match prop.value.len() {
@@ -246,7 +246,7 @@ impl<'a, P: ParserWithMode<'a>> Cpu<'a, P> {
     /// * A 64-bit integer represented as a `<u64>`.
     #[inline]
     #[track_caller]
-    pub fn timebase_frequency(self) -> P::Output<u64> {
+    pub fn timebase_frequency(&self) -> P::Output<u64> {
         P::to_output(crate::tryblock!({
             match self.node.properties()?.find("timebase-frequency")? {
                 Some(prop) => match prop.value.len() {

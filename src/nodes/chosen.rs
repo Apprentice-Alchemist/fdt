@@ -27,7 +27,7 @@ impl<'a, P: ParserWithMode<'a>> Chosen<'a, P> {
     /// value could potentially be a null string if no boot arguments are
     /// required.
     #[track_caller]
-    pub fn bootargs(self) -> P::Output<Option<&'a str>> {
+    pub fn bootargs(&self) -> P::Output<Option<&'a str>> {
         P::to_output(crate::tryblock!({
             for prop in self.node.properties()?.into_iter().flatten() {
                 if prop.name == "bootargs" {
@@ -51,7 +51,7 @@ impl<'a, P: ParserWithMode<'a>> Chosen<'a, P> {
     /// [`Chosen::stdout_path`].
     #[allow(clippy::type_complexity)]
     #[track_caller]
-    pub fn stdout(self) -> P::Output<Option<Stdout<'a, P>>> {
+    pub fn stdout(&self) -> P::Output<Option<Stdout<'a, P>>> {
         P::to_output(crate::tryblock!({
             let this: Chosen<'a, FallibleParser<'a, P>> = Chosen { node: self.node };
             let Some(stdout) = this.stdout_path()? else { return Ok(None) };
@@ -84,7 +84,7 @@ impl<'a, P: ParserWithMode<'a>> Chosen<'a, P> {
     /// If the `stdin-path` property is not specified, `stdout-path` should be
     /// assumed to define the input device.
     #[track_caller]
-    pub fn stdout_path(self) -> P::Output<Option<StdInOutPath<'a>>> {
+    pub fn stdout_path(&self) -> P::Output<Option<StdInOutPath<'a>>> {
         P::to_output(crate::tryblock!({
             self.node
                 .properties()?
@@ -113,7 +113,7 @@ impl<'a, P: ParserWithMode<'a>> Chosen<'a, P> {
     /// [`Chosen::stdin_path`].
     #[allow(clippy::type_complexity)]
     #[track_caller]
-    pub fn stdin(self) -> P::Output<Option<Stdin<'a, P>>> {
+    pub fn stdin(&self) -> P::Output<Option<Stdin<'a, P>>> {
         P::to_output(crate::tryblock!({
             let this: Chosen<'a, FallibleParser<'a, P>> = Chosen { node: self.node };
             let Some(stdin) = this.stdin_path()? else { return Ok(None) };
@@ -144,7 +144,7 @@ impl<'a, P: ParserWithMode<'a>> Chosen<'a, P> {
     /// device to be used for boot console input. If the character ":" is
     /// present in the value it terminates the path. The value may be an alias.
     #[track_caller]
-    pub fn stdin_path(self) -> P::Output<Option<StdInOutPath<'a>>> {
+    pub fn stdin_path(&self) -> P::Output<Option<StdInOutPath<'a>>> {
         P::to_output(crate::tryblock!({
             self.node
                 .properties()?

@@ -43,14 +43,14 @@ pub struct Aliases<'a, P: ParserWithMode<'a>> {
 
 impl<'a, P: ParserWithMode<'a>> Aliases<'a, P> {
     /// Attempt to resolve an alias to a node name.
-    pub fn resolve_name(self, alias: &str) -> P::Output<Option<&'a str>> {
+    pub fn resolve_name(&self, alias: &str) -> P::Output<Option<&'a str>> {
         P::to_output(crate::tryblock!({
             self.node.properties()?.find(alias)?.map(|p| p.as_value().map_err(Into::into)).transpose()
         }))
     }
 
     /// Attempt resolve an alias to the aliased-to node.
-    pub fn resolve(self, alias: &str) -> P::Output<Option<Node<'a, P>>> {
+    pub fn resolve(&self, alias: &str) -> P::Output<Option<Node<'a, P>>> {
         P::to_output(crate::tryblock!({
             let Some(path) = Aliases::<(_, NoPanic)> { node: self.node }.resolve_name(alias)? else {
                 return Ok(None);
@@ -61,7 +61,7 @@ impl<'a, P: ParserWithMode<'a>> Aliases<'a, P> {
     }
 
     /// Create an iterator over all of the available aliases
-    pub fn iter(self) -> P::Output<AllAliasesIter<'a, P>> {
+    pub fn iter(&self) -> P::Output<AllAliasesIter<'a, P>> {
         P::to_output(crate::tryblock!({ Ok(AllAliasesIter { properties: self.node.properties()?.iter() }) }))
     }
 }

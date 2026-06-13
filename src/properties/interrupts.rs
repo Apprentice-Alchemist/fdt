@@ -51,12 +51,12 @@ pub struct LegacyInterrupts<'a, P: ParserWithMode<'a> = (AlignedParser<'a>, Pani
 
 impl<'a, P: ParserWithMode<'a>> LegacyInterrupts<'a, P> {
     #[allow(missing_docs)]
-    pub fn interrupt_parent(self) -> InterruptParent<'a, P> {
+    pub fn interrupt_parent(&self) -> InterruptParent<'a, P> {
         self.interrupt_parent
     }
 
     #[allow(missing_docs)]
-    pub fn iter<I: CellCollector>(self) -> LegacyInterruptsIter<'a, I> {
+    pub fn iter<I: CellCollector>(&self) -> LegacyInterruptsIter<'a, I> {
         LegacyInterruptsIter {
             interrupt_cells: self.interrupt_cells,
             encoded_array: self.encoded_array,
@@ -152,7 +152,7 @@ pub struct ExtendedInterrupts<'a, P: ParserWithMode<'a> = (AlignedParser<'a>, Pa
 
 impl<'a, P: ParserWithMode<'a>> ExtendedInterrupts<'a, P> {
     #[allow(missing_docs)]
-    pub fn iter(self) -> ExtendedInterruptsIter<'a, P> {
+    pub fn iter(&self) -> ExtendedInterruptsIter<'a, P> {
         ExtendedInterruptsIter { root: self.root, encoded_array: self.encoded_array }
     }
 }
@@ -233,15 +233,15 @@ pub struct ExtendedInterrupt<'a, P: ParserWithMode<'a> = (AlignedParser<'a>, Pan
 
 #[allow(missing_docs)]
 impl<'a, P: ParserWithMode<'a>> ExtendedInterrupt<'a, P> {
-    pub fn interrupt_parent(self) -> InterruptParent<'a, P> {
+    pub fn interrupt_parent(&self) -> InterruptParent<'a, P> {
         self.interrupt_parent
     }
 
-    pub fn interrupt_cells(self) -> InterruptCells {
+    pub fn interrupt_cells(&self) -> InterruptCells {
         self.interrupt_cells
     }
 
-    pub fn interrupt_specifier(self) -> InterruptSpecifier<'a> {
+    pub fn interrupt_specifier(&self) -> InterruptSpecifier<'a> {
         InterruptSpecifier { interrupt_cells: self.interrupt_cells, encoded_array: self.encoded_array }
     }
 }
@@ -570,7 +570,7 @@ impl<
     > InterruptMap<'a, CAddr, CInt, PAddr, PInt, P>
 {
     /// Create an iterator over each individual [`InterruptMapEntry`].
-    pub fn iter(self) -> InterruptMapIter<'a, CAddr, CInt, PAddr, PInt, P> {
+    pub fn iter(&self) -> InterruptMapIter<'a, CAddr, CInt, PAddr, PInt, P> {
         InterruptMapIter {
             address_cells: self.address_cells,
             interrupt_cells: self.interrupt_cells,
@@ -582,7 +582,7 @@ impl<
 
     /// Create an iterator over each individual [`InterruptMapEntry`] which uses the provided mask to modify the .
     pub fn iter_masked(
-        self,
+        &self,
         mask: InterruptMapMask<CAddr, CInt>,
     ) -> MaskedInterruptMapIter<'a, CAddr, CInt, PAddr, PInt, P>
     where
@@ -605,7 +605,7 @@ impl<
     /// interrupt specifier.
     #[allow(clippy::type_complexity)]
     pub fn find(
-        self,
+        &self,
         client_unit_address: CAddr::Output,
         child_interrupt_specifier: CInt::Output,
     ) -> P::Output<Option<InterruptMapEntry<'a, CAddr, CInt, PAddr, PInt, P>>>

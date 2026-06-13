@@ -30,7 +30,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// Specifies the number of <u32> cells to represent the address and length
     /// in the reg property in children of root.
     #[track_caller]
-    pub fn cell_sizes(self) -> P::Output<CellSizes> {
+    pub fn cell_sizes(&self) -> P::Output<CellSizes> {
         P::to_output(crate::tryblock!({
             self.node.property::<CellSizes>()?.ok_or(FdtError::MissingRequiredProperty("#address-cells/#size-cells"))
         }))
@@ -44,7 +44,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// Specifies a string that uniquely identifies the model of the system
     /// board. The recommended format is "manufacturer,model-number".
     #[track_caller]
-    pub fn model(self) -> P::Output<&'a str> {
+    pub fn model(&self) -> P::Output<&'a str> {
         P::to_output(crate::tryblock!({
             let node = self.node.fallible();
             node.properties()?.find("model").and_then(|p| {
@@ -235,7 +235,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// Returns an iterator that yields every node with the name that matches
     /// `name` in depth-first order
     #[track_caller]
-    pub fn find_all_nodes_with_name<'b>(self, name: &'b str) -> P::Output<AllNodesWithNameIter<'a, 'b, P>> {
+    pub fn find_all_nodes_with_name<'b>(&self, name: &'b str) -> P::Output<AllNodesWithNameIter<'a, 'b, P>> {
         P::to_output(crate::tryblock!({
             let this: FallibleRoot<'a, P> = Root { node: self.node };
             Ok(AllNodesWithNameIter { iter: this.all_nodes()?, name })
@@ -245,7 +245,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// Attempt to find a node with the given name, returning the first node
     /// with a name that matches `name` in depth-first order
     #[track_caller]
-    pub fn find_node_by_name(self, name: &str) -> P::Output<Option<Node<'a, P>>> {
+    pub fn find_node_by_name(&self, name: &str) -> P::Output<Option<Node<'a, P>>> {
         P::to_output(crate::tryblock!({
             let this: FallibleRoot<'a, P> = Root { node: self.node };
             this.find_all_nodes_with_name(name)?.next().transpose().map(|n| n.map(|n| n.alt()))
@@ -256,7 +256,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// address, defaulting to the first matching name if omitted). If you only
     /// have the node name but not the path, use [`Root::find_node_by_name`] instead.
     #[track_caller]
-    pub fn find_node(self, path: &str) -> P::Output<Option<Node<'a, P>>> {
+    pub fn find_node(&self, path: &str) -> P::Output<Option<Node<'a, P>>> {
         if path == "/" {
             return P::to_output(Ok(Some(self.node.alt())));
         }
@@ -309,7 +309,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// compatible with at least one of the compatible strings contained within
     /// `with`
     #[track_caller]
-    pub fn all_compatible<'b>(self, with: &'b [&str]) -> P::Output<AllCompatibleIter<'a, 'b, P>> {
+    pub fn all_compatible<'b>(&self, with: &'b [&str]) -> P::Output<AllCompatibleIter<'a, 'b, P>> {
         P::to_output(crate::tryblock!({
             let this: FallibleRoot<'a, P> = Root { node: self.node };
             let f: fn(_) -> _ = |node: Result<(usize, FallibleNode<'a, P>), FdtError>| match node
@@ -328,7 +328,7 @@ impl<'a, P: ParserWithMode<'a>> Root<'a, P> {
     /// Returns an iterator over each node in the tree, depth-first, along with
     /// its depth in the tree
     #[track_caller]
-    pub fn all_nodes(self) -> P::Output<AllNodesIter<'a, P>> {
+    pub fn all_nodes(&self) -> P::Output<AllNodesIter<'a, P>> {
         let mut parser = P::new(self.node.this.as_slice(), self.node.strings, self.node.structs);
         let res = crate::tryblock!({
             parser.advance_cstr()?;
